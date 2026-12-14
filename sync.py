@@ -14,12 +14,14 @@ from box import Box
 README = "# THIS REPO IS MANAGED BY A SCRIPT\n"
 
 
+def url_with_token(repo_url, token):
+    return repo_url[:8] + token + '@' + repo_url[8:]
+
+
 def init_repo(repo_url, token, repo_path, commit_name, commit_email):
     print('Cloning repo')
 
-    repo_with_token = repo_url[:8] + token + '@' + repo_url[8:]
-
-    repo = git.Repo.clone_from(repo_with_token, repo_path)
+    repo = git.Repo.clone_from(url_with_token(repo_url, token), repo_path)
 
     with repo.config_writer() as cw:
         cw.set_value("user", "name", commit_name)
@@ -199,6 +201,9 @@ def main():
                          cg.commit.name, cg.commit.email)
     else:
         repo = git.Repo(config.globals.git.path)
+        # Keep the remote in sync with the config (e.g. after a token rotation)
+        repo.remotes.origin.set_url(
+            url_with_token(config.globals.git.url, config.globals.git.token))
 
     with repo.config_writer() as cw:
         cw.set_value("user", "name", config.globals.git.commit.name)
