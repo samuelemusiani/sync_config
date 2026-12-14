@@ -110,10 +110,11 @@ def backup_dir(dir, repo, repo_path):
                 os.makedirs(dest_dir)
 
             if src_file in exclude:
-                print(f"Deleting file {dest_file}")
-                os.unlink(dest_file)
+                if os.path.lexists(dest_file):
+                    print(f"Deleting file {dest_file}")
+                    os.unlink(dest_file)
                 # Remove from index if it exists
-                repo.index.remove([dest_file])
+                repo.index.remove([dest_file], ignore_unmatch=True)
             else:
                 print(f"Copying file {dest_file}")
                 shutil.copy(src_file, dest_file)
